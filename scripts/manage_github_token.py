@@ -8,10 +8,15 @@ Self-contained script that:
 4. Updates secrets in target repositories
 5. Verifies the updates
 
-Usage: 
-  python manage_github_token.py                    # Update HADOKU_SITE_TOKEN in child repos
-  python manage_github_token.py --mode=cloudflare  # Update Cloudflare secrets in hadoku_site
-  python manage_github_token.py --mode=all         # Update all secrets
+Usage:
+  python manage_github_token.py   # Update the Android signing secrets on hadoku-task-mobile
+
+This used to carry two more modes, copied from hadoku_site's script of the
+same name: `child-repos` pushed HADOKU_SITE_TOKEN (a repo+workflow PAT on the
+whole account) to hadoku-task and hadoku-watchparty, and `cloudflare` pushed
+hadoku_site's own deployment secrets. Both removed 2026-10-23: no child repo
+holds that PAT any more, and hadoku_site's secrets are pushed by hadoku_site
+(`python3 scripts/administration.py github-secrets`).
 
 Security Note:
   This script uses subprocess.run() to manage the virtual environment bootstrap process.
@@ -95,14 +100,6 @@ REQUEST_TIMEOUT = 30
 
 # Secret configurations
 SECRET_CONFIGS = {
-    'child-repos': {
-        'description': 'HADOKU_SITE_TOKEN for child micro-app repositories',
-        'secrets': ['HADOKU_SITE_TOKEN'],
-        'repos': [
-            "WolffM/hadoku-task",
-            "WolffM/hadoku-watchparty",
-        ]
-    },
     'android-signing': {
         'description': 'Android release signing secrets for hadoku-task-mobile',
         'secrets': [
@@ -114,23 +111,6 @@ SECRET_CONFIGS = {
         'repos': [
             "WolffM/hadoku-task-mobile",
         ]
-    },
-    'cloudflare': {
-        'description': 'Deployment secrets for hadoku_site (Cloudflare Workers)',
-        'secrets': [
-            'CLOUDFLARE_API_TOKEN', 
-            'ROUTE_CONFIG', 
-            'TASK_GITHUB_TOKEN', 
-            'DEPLOY_PACKAGE_TOKEN'
-        ],
-        'repos': [
-            "WolffM/hadoku_site",
-        ],
-        # Map .env names to GitHub Secret names
-        'secret_mapping': {
-            'TASK_GITHUB_TOKEN': 'HADOKU_SITE_TOKEN',
-            'DEPLOY_PACKAGE_TOKEN': 'DEPLOY_PACKAGE_TOKEN'
-        }
     }
 }
 
@@ -139,7 +119,7 @@ SECRET_CONFIGS = {
 # ============================================================================
 
 class GitHubTokenManager:
-    def __init__(self, mode='child-repos'):
+    def __init__(self, mode='android-signing'):
         self.token = None
         self.session = None
         self.mode = mode
@@ -171,22 +151,17 @@ class GitHubTokenManager:
         
         env = self.load_env()
         missing_secrets = []
-        secret_mapping = self.config.get('secret_mapping', {})
-        
+
         for secret_name in self.config['secrets']:
-            # Check if there's a mapping (e.g., TASK_GITHUB_TOKEN -> HADOKU_SITE_TOKEN in .env)
-            env_name = secret_mapping.get(secret_name, secret_name)
-            secret_value = env.get(env_name, '')
-            
+            secret_value = env.get(secret_name, '')
             if not secret_value:
-                missing_secrets.append(f"{secret_name} (looking for {env_name} in .env)")
+                missing_secrets.append(f"{secret_name} (looking for {secret_name} in .env)")
             else:
                 self.secret_values[secret_name] = secret_value
-                if env_name != secret_name:
-                    print(f"  ✅ Found {secret_name} (from {env_name}): {secret_value[:20]}...")
-                else:
-                    print(f"  ✅ Found {secret_name}: {secret_value[:20]}...")
-        
+                # The name only: a prefix of a signing secret in a terminal log
+                # is a prefix of a signing secret.
+                print(f"  ✅ Found {secret_name}")
+
         if missing_secrets:
             print(f"❌ Missing secrets: {', '.join(missing_secrets)}")
             print("Please add them to your .env file")
@@ -199,70 +174,6 @@ class GitHubTokenManager:
         """Step 2: Validate the secrets."""
         print("\n🔐 Step 2: Validating secrets...")
         
-        # For child-repos mode, validate HADOKU_SITE_TOKEN
-        if self.mode == 'child-repos' and 'HADOKU_SITE_TOKEN' in self.secret_values:
-            token = self.secret_values['HADOKU_SITE_TOKEN']
-            
-            # Test 1: Token validity (get user info)
-            print("  🧪 Testing HADOKU_SITE_TOKEN validity...")
-            response = requests.get(
-                "https://api.github.com/user",
-                headers={"Authorization": f"Bearer {token}"},
-                timeout=REQUEST_TIMEOUT
-            )
-            
-            if response.status_code != 200:
-                print(f"❌ Token validation failed: {response.status_code}")
-                print(f"Response: {response.text}")
-                return False
-            
-            user_info = response.json()
-            print(f"✅ Token valid for user: {user_info.get('login', 'Unknown')}")
-            
-            # Check token scopes
-            scopes = response.headers.get('X-OAuth-Scopes', '')
-            if scopes:
-                print(f"  📋 Token scopes: {scopes}")
-            
-            # Test 2: Check repository access
-            print("  🧪 Testing repository access...")
-            test_repo = self.config['repos'][0]
-            response = requests.get(
-                f"https://api.github.com/repos/{test_repo}",
-                headers={"Authorization": f"Bearer {token}"},
-                timeout=REQUEST_TIMEOUT
-            )
-            
-            if response.status_code != 200:
-                print(f"❌ Repository access failed for {test_repo}: {response.status_code}")
-                return False
-            
-            print(f"✅ Repository access confirmed for {test_repo}")
-        
-        # For cloudflare mode, validate structure
-        elif self.mode == 'cloudflare':
-            if 'CLOUDFLARE_API_TOKEN' in self.secret_values:
-                token = self.secret_values['CLOUDFLARE_API_TOKEN']
-                print(f"  ✅ CLOUDFLARE_API_TOKEN present (length: {len(token)})")
-            
-            if 'ROUTE_CONFIG' in self.secret_values:
-                route_config = self.secret_values['ROUTE_CONFIG']
-                print("  🧪 Validating ROUTE_CONFIG JSON structure...")
-                try:
-                    import json
-                    config_data = json.loads(route_config)
-                    print(f"  ✅ ROUTE_CONFIG is valid JSON with keys: {list(config_data.keys())}")
-                except json.JSONDecodeError as e:
-                    print(f"  ❌ ROUTE_CONFIG is not valid JSON: {e}")
-                    return False
-            
-            # (Removed: ADMIN_KEYS / FRIEND_KEYS validation. Those arrays were
-            #  retired 2026-07-26 — auth resolves from the edge-router key
-            #  registry and each key is its own KEY_<TIER>_<NAME> vault item, so
-            #  there is nothing to push here as a GitHub secret. The check also
-            #  printed `list(keys_data.keys())`, which for the key->userId object
-            #  shape meant printing the raw keys to stdout.)
-
         print("✅ Validation complete")
         return True
     
@@ -477,27 +388,21 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python manage_github_token.py                    # Update HADOKU_SITE_TOKEN in child repos
-  python manage_github_token.py --mode=cloudflare  # Update Cloudflare secrets in hadoku_site
-  python manage_github_token.py --mode=all         # Update all secrets in all repos
+  python manage_github_token.py   # Update the Android signing secrets
         """
     )
     
     parser.add_argument(
         '--mode',
-        choices=['child-repos', 'android-signing', 'cloudflare', 'all'],
-        default='child-repos',
-        help='Which secrets to update (default: child-repos)'
+        choices=['android-signing'],
+        default='android-signing',
+        help='Which secrets to update (only android-signing remains)'
     )
     
     args = parser.parse_args()
     
     try:
-        # If mode is 'all', run both modes sequentially
-        if args.mode == 'all':
-            modes = ['child-repos', 'android-signing', 'cloudflare']
-        else:
-            modes = [args.mode]
+        modes = [args.mode]
         
         all_success = True
         

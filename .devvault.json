@@ -1,6 +1,5 @@
 {
   "//": "Loaded by ../hadoku_site/scripts/secrets/dev-vault.mjs. UI_* keys are shared with hadoku-contact-ui.",
-  "HADOKU_SITE_TOKEN": "HADOKU_SITE_TOKEN",
   "PUBLIC_FRIEND_KEY": "KEY_FRIEND_TASKMOBILE_E2E",
   "LOCAL_BASE": "LOCAL_BASE",
   "WORKER_BASE": "WORKER_BASE",

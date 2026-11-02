@@ -12,9 +12,10 @@ Your project now has GitHub Actions set up to automatically build APKs!
 - ✅ Builds debug APK
 - ✅ Uploads APK as artifact (downloadable for 30 days)
 
-**On version tags (e.g., `v1.0.0`):**
+**On a release dispatch (`pnpm release patch`):**
 - ✅ Everything above, plus:
-- ✅ Creates a GitHub Release
+- ✅ Computes the version from the newest `v*` tag
+- ✅ Creates the tag and a GitHub Release
 - ✅ Attaches APK to the release
 
 ### How to Use
@@ -42,16 +43,13 @@ GitHub Actions will automatically start building!
 When you're ready to release a version:
 
 ```bash
-# Bump version in package.json first
-npm version patch  # or minor, or major
-
-# Push with tags
-git push --follow-tags
+pnpm release patch  # or minor, major, or an exact X.Y.Z
 ```
 
 GitHub Actions will:
-- Build the APK
-- Create a GitHub Release
+- Compute the version from the newest `v*` tag (nothing is committed)
+- Build the APK with that versionName and versionCode
+- Create the tag and a GitHub Release
 - Attach the APK to the release
 
 ### View Build Status

@@ -89,8 +89,8 @@ npm run android:build
 # Install on connected device
 npm run android:install
 
-# Release
-git tag v1.0.0 -m "First release - Mobile wrapper with auth" ; git push --tags
+# Release (see "Releasing" below)
+pnpm release patch
 ```
 
 
@@ -145,6 +145,21 @@ git push
 ```
 
 Download the built APK from the Actions tab on GitHub. See `docs/GITHUB_ACTIONS_DEPLOYMENT.md` for details.
+
+### Releasing
+
+Releasing is the operator's moment and edits nothing in the repo:
+
+```bash
+pnpm release patch   # or minor, major, or an exact X.Y.Z
+```
+
+That runs `gh workflow run build-apk.yml --ref main -f release=<arg>`. The run reads the
+newest `vX.Y.Z` tag on origin, steps it, builds the signed APK with versionName = the
+version and versionCode = major*1e6 + minor*1e3 + patch (3.1.6 is 3001006, above the last
+hand-kept 65, so every install updates), then creates the `v<version>` tag and the GitHub
+Release on the sha it built. Never edit a version into a file, and never push a `v*` tag by
+hand: a pushed tag triggers nothing.
 
 ### Manual Build (Android Studio)
 

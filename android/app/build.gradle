@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// The version is computed by CI at release time and never committed
+// (scripts/release-version.mjs): APP_VERSION_NAME is the release, e.g. 3.1.6,
+// and APP_VERSION_CODE is major*1e6 + minor*1e3 + patch, so it rises with
+// every release. The last hand-kept versionCode was 65 (v3.1.5); 3.1.6 is
+// 3001006, so every install updates. A build without them (local, or CI on a
+// push) is the development identity, 0.0.0-dev / 1.
+def appVersion = System.getenv('APP_VERSION_NAME') ?: '0.0.0-dev'
+def appVersionCode = (System.getenv('APP_VERSION_CODE') ?: '1') as int
+
 android {
     namespace "me.hadoku.task"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +16,8 @@ android {
         applicationId "me.hadoku.task"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 65
-        versionName "3.1.5"
+        versionCode appVersionCode
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

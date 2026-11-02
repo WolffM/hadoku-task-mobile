@@ -379,9 +379,9 @@ npx cap open android
 └── Published on GitHub Packages
     Used by: parent API worker
 
-hadoku-task-mobile v1.0.0
-└── APK version code: 1
-    Published on: Google Play Store
+hadoku-task-mobile (version computed at release, never committed)
+└── APK version code: major*1e6 + minor*1e3 + patch
+    Published on: GitHub Releases (`pnpm release patch`)
 ```
 
 **Versioning Strategy:**

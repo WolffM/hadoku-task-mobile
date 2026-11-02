@@ -1,6 +1,5 @@
 {
   "name": "hadoku-task-mobile",
-  "version": "3.1.5",
   "description": "Hadoku Task Mobile - Android APK wrapper",
   "main": "index.js",
   "scripts": {
@@ -11,17 +10,13 @@
     "android:build": "cd android && ./gradlew assembleDebug",
     "android:install": "cd android && ./gradlew installDebug",
     "generate-icons": "node scripts/generate-icons.js",
-    "bump-version": "node scripts/bump-version.js && git add android/app/build.gradle",
-    "prepare": "git config core.hooksPath .husky 2>/dev/null || true",
     "lint": "pnpm run lint:js && pnpm run lint:css && pnpm run lint:html",
     "lint:js": "eslint www/**/*.js",
     "lint:css": "stylelint www/**/*.css",
     "lint:html": "htmlhint www/**/*.html",
     "lint:fix": "eslint www/**/*.js --fix && stylelint www/**/*.css --fix",
-    "release": "node scripts/release.js",
-    "release:patch": "pnpm version patch --no-git-tag-version && pnpm run release",
-    "release:minor": "pnpm version minor --no-git-tag-version && pnpm run release",
-    "release:major": "pnpm version major --no-git-tag-version && pnpm run release"
+    "release": "node scripts/release.mjs",
+    "test": "node --test scripts/release-version.test.mjs"
   },
   "keywords": [
     "capacitor",

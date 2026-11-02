@@ -21,9 +21,27 @@ pnpm sync              # capacitor sync www → android/
 pnpm open:android      # open Android Studio
 pnpm android:build     # gradle assembleDebug
 pnpm android:install   # install APK to attached device
-pnpm release           # tag + sign release APK
-pnpm bump-version      # bump android/app/build.gradle versionCode/versionName
+pnpm release patch     # dispatch build-apk.yml: CI computes the version, tags, releases the APK
+pnpm test              # scripts/release-version.mjs tests
 ```
+
+## Versions
+
+No version is committed anywhere: not package.json, not build.gradle. Releasing is the operator's moment and edits nothing in the repo:
+
+```bash
+pnpm release patch   # or minor, major, or an exact X.Y.Z
+```
+
+That runs `gh workflow run build-apk.yml --ref main -f release=<arg>`. The run reads the
+newest `vX.Y.Z` tag on origin, steps it, builds the signed APK with versionName = the
+version and versionCode = major*1e6 + minor*1e3 + patch (3.1.6 is 3001006, above the last
+hand-kept 65, so every install updates), then creates the `v<version>` tag and the GitHub
+Release on the sha it built. Never edit a version into a file, and never push a `v*` tag by
+hand: a pushed tag triggers nothing.
+
+Gradle reads `APP_VERSION_NAME` / `APP_VERSION_CODE`; a build without them (local, or CI on
+a push) is `0.0.0-dev` / 1.
 
 ## Auth & secrets (hadoku ecosystem)
 

@@ -16,7 +16,7 @@
     "lint:html": "htmlhint www/**/*.html",
     "lint:fix": "eslint www/**/*.js --fix && stylelint www/**/*.css --fix",
     "release": "node scripts/release.mjs",
-    "test": "node --test scripts/release-version.test.mjs"
+    "test": "mkdir -p reports && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/node-test.xml scripts/release-version.test.mjs"
   },
   "keywords": [
     "capacitor",

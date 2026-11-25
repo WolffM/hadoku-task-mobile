@@ -89,6 +89,17 @@ jobs:
     - name: Release-version tests
       run: pnpm test
 
+    # Every test into the fleet test store (hadoku_site
+    # docs/planning/unified-test-reporting-2026-11-23.md), red runs too.
+    # Advisory: it never fails the job, which the test step already does.
+    - name: Report the tests
+      if: always()
+      uses: WolffM/hadoku-actions/report-tests@v1
+      with:
+        suite: unit
+        reports: node-test reports/node-test.xml
+        key: ${{ secrets.KEY_SERVICE_TASK_MOBILE }}
+
     - name: Set up JDK 21
       uses: actions/setup-java@v5
       with:

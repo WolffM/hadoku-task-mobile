@@ -18,3 +18,12 @@ allowBuilds:
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@wolffm/*'
+
+# Advisory: minimatch >=7 <11.0.10 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4,
+# hadoku_site#775). htmlhint 1.9.2, the newest, still takes glob 13 (minimatch
+# ^10), so no htmlhint release reaches minimatch 11. glob 13 works on minimatch
+# 11 (`pnpm lint:html` scans and reports errors); glob 9, htmlhint 1.7.1's,
+# does not: it silently finds no formatter, so htmlhint stays >=1.9.2 while this
+# is here. Remove it once htmlhint depends on glob >=14 (minimatch ^11).
+overrides:
+  'minimatch@>=7 <11.0.10': ^11.0.10

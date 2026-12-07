@@ -31,11 +31,11 @@
     "@capacitor/core": "^7.4.4"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^7.4.4",
     "@eslint/js": "^9.39.1",
     "eslint": "^9.39.1",
-    "htmlhint": "^1.7.1",
+    "htmlhint": "^1.9.2",
     "http-server": "^14.1.1",
     "sharp": "^0.34.5",
     "stylelint": "^16.25.0",

@@ -39,6 +39,10 @@ jobs:
     # GitHub-hosted (free here) instead of a claw — a persistent machine on a
     # home LAN. author_association is computed by GitHub, not the submitter.
     runs-on: ${{ fromJSON((github.event_name == 'pull_request' && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) && '["ubuntu-latest"]') || vars.CI_RUNNER) }}
+    # A hung run would hold its runner for six hours.
+    # 15 minutes is over twice its p95 in the 14 days to 2026-12-08
+    # (175s, slowest 175s, n=6), loaded claws included.
+    timeout-minutes: 15
     permissions:
       contents: write
 
@@ -168,3 +172,4 @@ jobs:
         job-name: task-mobile:build-apk
         service-key: ${{ secrets.KEY_SERVICE_TASK_MOBILE }}
         started-at: ${{ env.JOB_STARTED_AT }}
+        timeout-minutes: 15

@@ -25,5 +25,15 @@ minimumReleaseAgeExclude:
 # 11 (`pnpm lint:html` scans and reports errors); glob 9, htmlhint 1.7.1's,
 # does not: it silently finds no formatter, so htmlhint stays >=1.9.2 while this
 # is here. Remove it once htmlhint depends on glob >=14 (minimatch ^11).
+#
+# Advisory: glob <14.0.6 (GHSA-c6wh-w8c3-cv3g, GHSA-qxr8-q827-836c), again
+# htmlhint 1.9.2's glob ^13. Same removal condition as minimatch above.
+#
+# Advisory: tar <8 (25 node-tar GHSAs, the last patched in 8.0.2), pulled by
+# @capacitor/cli 7.x (tar ^7.5.3). The CLI only calls tar.extract({file, cwd})
+# for its platform templates, which tar 8 extracts unchanged. Remove once the
+# CLI depends on tar >=8.0.2.
 overrides:
   'minimatch@>=7 <11.0.10': ^11.0.10
+  'glob@>=13 <14.0.6': ^14.0.6
+  'tar@<8.0.2': ^8.0.2

@@ -271,7 +271,7 @@ function showWebView() {
 
 **For Android App (hadoku-task-mobile):**
 - Node.js 20+ (for Capacitor CLI)
-- JDK 17+ (for Android builds)
+- JDK 21+ (for Android builds)
 - Android Studio (latest)
 - Kotlin knowledge (for widget only)
 - Physical Android device or emulator for testing

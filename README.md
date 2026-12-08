@@ -32,7 +32,7 @@ This is a **simple wrapper app** that:
 ### Prerequisites
 
 - Node.js 20+
-- JDK 17+ (for Android builds)
+- JDK 21+ (for Android builds)
 - Android Studio (for development)
 
 ### Install Dependencies
@@ -185,7 +185,7 @@ HADOKU_TASK_URL=http://localhost:3000
 - Check browser console in WebView (enable in Android Studio)
 
 ### Can't build APK
-- Ensure JDK 17+ is installed
+- Ensure JDK 21+ is installed
 - Check Android SDK is up to date
 - Run `npx cap sync` again
 

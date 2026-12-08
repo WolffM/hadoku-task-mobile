@@ -27,18 +27,17 @@
   "license": "MIT",
   "packageManager": "pnpm@11.5.0+sha512.dbfcc4f81cf48597afd4bc391ffdf12c11f1a9fb83a395bfa6b0a2d9cc2fd8ffebafdb1ccbd529632153f793904c2615b7f09fe1a345473fd1c35845172a8eb1",
   "dependencies": {
-    "@capacitor/android": "^7.4.4",
-    "@capacitor/core": "^7.4.4"
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
   },
   "devDependencies": {
-    "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^7.4.4",
-    "@eslint/js": "^9.39.1",
-    "eslint": "^9.39.1",
+    "@capacitor/cli": "^7.6.11",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
     "htmlhint": "^1.9.2",
     "http-server": "^14.1.1",
-    "sharp": "^0.34.5",
-    "stylelint": "^16.25.0",
+    "sharp": "^0.35.6",
+    "stylelint": "^16.26.1",
     "stylelint-config-standard": "^39.0.1",
     "typescript": "^5.9.3"
   }
